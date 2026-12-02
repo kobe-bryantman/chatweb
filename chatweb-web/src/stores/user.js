@@ -14,7 +14,7 @@ import { getMe } from '../api/auth'
 export const useUserStore = defineStore('user', {
   state: () => ({
     user: null,   // 当前用户 { id, account, nickname, avatar, gender, intro }
-    token: localStorage.getItem('token') || ''
+    token: sessionStorage.getItem('token') || ''
   }),
   getters: {
     isLogin: (state) => !!state.token
@@ -24,7 +24,7 @@ export const useUserStore = defineStore('user', {
     setLogin(token, user) {
       this.token = token
       this.user = user
-      localStorage.setItem('token', token)
+      sessionStorage.setItem('token', token)
     },
     /** 只更新用户信息（如改资料、换头像后） */
     setUser(user) {
@@ -34,7 +34,7 @@ export const useUserStore = defineStore('user', {
     logout() {
       this.token = ''
       this.user = null
-      localStorage.removeItem('token')
+      sessionStorage.removeItem('token')
     },
     /** 从后端拉取当前用户信息（刷新页面后恢复） */
     async fetchMe() {

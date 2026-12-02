@@ -80,9 +80,11 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { login, register } from '../api/auth'
 import { useUserStore } from '../stores/user'
+import { useChatStore } from '../stores/chat'
 
 const router = useRouter()
 const userStore = useUserStore()
+const chatStore = useChatStore()
 
 const tab = ref('login')
 const loading = ref(false)
@@ -125,6 +127,7 @@ async function doLogin() {
   try {
     const data = await login(loginForm.value)
     userStore.setLogin(data.token, data.user)
+    chatStore.reset()   // 清空上一个账号遗留的聊天数据
     ElMessage.success('登录成功')
     router.push('/chat')
   } finally {
@@ -138,6 +141,7 @@ async function doRegister() {
   try {
     const data = await register(regForm.value)
     userStore.setLogin(data.token, data.user)
+    chatStore.reset()   // 清空上一个账号遗留的聊天数据
     // 注册成功弹窗告知生成的账号（很重要，用户要用它登录）
     await ElMessageBox.alert(`注册成功！你的账号是 ${data.user.account}，请牢记。`, '注册成功', {
       confirmButtonText: '知道了'

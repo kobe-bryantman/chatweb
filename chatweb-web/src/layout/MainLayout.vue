@@ -139,6 +139,7 @@ function markCurrentRead(cur) {
 
 function logout() {
   userStore.logout()
+  chatStore.reset()   // 清空聊天状态，防止下一个账号看到上一个账号的会话
   router.push('/login')
 }
 </script>

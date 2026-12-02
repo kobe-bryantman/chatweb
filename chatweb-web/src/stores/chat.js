@@ -22,6 +22,15 @@ export const useChatStore = defineStore('chat', {
     polling: false            // 是否正在轮询（防重入）
   }),
   actions: {
+    /** 清空所有聊天状态（退出登录/切换账号时调用，防止不同账号数据串号） */
+    reset() {
+      this.conversations = []
+      this.current = null
+      this.messages = []
+      this.afterId = 0
+      this.pendingFriendRequests = 0
+      this.polling = false
+    },
     setConversations(list) {
       this.conversations = list
     },

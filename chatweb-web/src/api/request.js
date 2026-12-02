@@ -28,7 +28,7 @@ const request = axios.create({
 
 // 请求拦截器：统一加 token
 request.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
+  const token = sessionStorage.getItem('token')
   if (token) {
     config.headers.Authorization = 'Bearer ' + token
   }
@@ -44,7 +44,7 @@ request.interceptors.response.use(
     }
     if (res.code === 4001) {
       // 未登录/token 失效：清 token 回登录页
-      localStorage.removeItem('token')
+      sessionStorage.removeItem('token')
       router.push('/login')
       ElMessage.error('请先登录')
       return Promise.reject(res)

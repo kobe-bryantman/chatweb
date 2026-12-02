@@ -50,7 +50,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
      */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // 用 Paths.toUri() 生成规范的 file:/// 地址，跨平台都不会出错。
+        // 注意：1) upload-dir 必须是不含中文/空格的路径，否则 URI 编码后 Spring 可能解析失败；
+        //       2) 必须以 / 结尾，否则 Spring 拼接 avatar/xxx.png 时会丢掉上一级目录。
         String location = Paths.get(uploadDir).toAbsolutePath().normalize().toUri().toString();
+        if (!location.endsWith("/")) {
+            location = location + "/";
+        }
         registry.addResourceHandler("/uploads/**")
                 .addResourceLocations(location);
     }

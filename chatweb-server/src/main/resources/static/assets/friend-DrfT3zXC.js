@@ -1,0 +1,1 @@
+import{r as e}from"./_plugin-vue_export-helper-C8nLwVCn.js";function n(s){return e.post("/friends/requests",s)}function u(){return e.get("/friends/requests")}function i(s,r){return e.put(`/friends/requests/${s}`,{action:r})}function d(){return e.get("/friends")}export{u as a,i as h,d as l,n as s};

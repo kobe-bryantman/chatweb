@@ -41,7 +41,7 @@ const router = createRouter({
 
 // 全局前置守卫
 router.beforeEach((to) => {
-  const token = localStorage.getItem('token')
+  const token = sessionStorage.getItem('token')
   if (to.path !== '/login' && !token) {
     return '/login'            // 未登录 -> 去登录页
   }

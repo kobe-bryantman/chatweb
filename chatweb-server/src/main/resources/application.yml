@@ -59,5 +59,6 @@ jwt:
 
 # ---- 应用自定义配置 ----
 app:
-  # 上传文件的本地根目录（相对后端启动目录）。头像存 uploads/avatar/，音乐存 uploads/music/。
-  upload-dir: ./uploads/
+  # 上传文件的本地根目录（绝对路径，不含中文，避免中文路径被 URI 编码后 Spring 找不到文件）。
+  # 头像存 avatar/，音乐存 music/。如需迁移可修改此路径。
+  upload-dir: D:/chatweb-uploads/
