@@ -49,7 +49,8 @@ chatweb/
 │     │  └─ controller/   # 接口层
 │     └─ resources/
 │        ├─ application.yml      # 配置文件（改数据库密码在这里）
-│        └─ mapper/              # 自定义 SQL（本项目用 Service 层拼装，暂无 XML）
+│        ├─ mapper/              # 自定义 SQL（本项目用 Service 层拼装，暂无 XML）
+│        └─ static/              # 前端打包产物（单端口部署：后端直接托管页面）
 ├─ chatweb-web/           # 前端（Vue 3，Vite）
 │  ├─ package.json  vite.config.js  index.html
 │  └─ src/
@@ -101,26 +102,34 @@ mvn spring-boot:run
 
 后端启动后监听 `http://localhost:8080`。
 
-### 4. 启动前端
+### 4. 访问网站（前端已内置，无需单独启动）
 
-```bash
-cd chatweb-web
-npm install
-npm run dev
-```
+本项目已采用**单端口部署**：前端已打包进后端 `src/main/resources/static/`，后端启动时自动托管页面。
 
-浏览器打开 `http://localhost:5173` 即可。
+浏览器直接打开 **`http://localhost:8080`** 即可进入网站（无需再启动前端）。
+
+> 如需修改前端代码，改完后重新打包放回 static：
+> ```bash
+> cd chatweb-web
+> npm install
+> npm run build     # 生成 dist
+> # 把 dist 下所有文件复制到 chatweb-server/src/main/resources/static/，然后重启后端
+> ```
 
 ## 六、前后端如何衔接（重要）
 
-- 后端只提供 `/api/**` JSON 接口和 `/uploads/**` 静态文件，端口 8080。
-- 前端 dev server 端口 5173，`vite.config.js` 里配置了代理：访问 `/api`、`/uploads` 的请求自动转发到 8080。
-- 因为走了代理，前端所有请求用**相对路径**，**不需要配 CORS**，也不写死 `http://localhost:8080`。
+本项目采用**单端口部署**：前端打包产物放在后端的 `static/` 目录，由 Spring Boot 统一托管，前后端共用 8080 端口。
+
+- 访问 `http://localhost:8080/` → 返回前端页面（`static/index.html`）。
+- 访问 `http://localhost:8080/api/**` → 后端接口（Controller 优先匹配，不会被静态资源拦截）。
+- 访问 `http://localhost:8080/uploads/**` → 上传的文件（头像、音乐）。
+- 前后端同源，前端所有请求用**相对路径 `/api`**，**不需要配 CORS**，也不写死端口。
+- 开发模式如需前端热更新，可另行 `npm run dev` 启动 Vite（5173），`vite.config.js` 里的代理仍保留，两种模式可切换。
 - 登录态：登录拿 token → 存 `localStorage` → axios 拦截器自动加 `Authorization: Bearer xxx` → 后端拦截器解析出 userId。
 
 ## 七、演示流程（验收主线）
 
-1. 打开 `http://localhost:5173`，注册 A（记住弹窗里的账号）→ 退出 → 再注册 B、C。
+1. 打开 `http://localhost:8080`，注册 A（记住弹窗里的账号）→ 退出 → 再注册 B、C。
 2. A 登录 → 通讯录 → 搜索 B 的账号 → 加好友。
 3. B 登录 → 通讯录「新的朋友」红点 → 同意。
 4. A 的会话列表出现 B → 发"在吗"，B 端 2 秒内收到并回复。
@@ -142,7 +151,7 @@ npm run dev
 
 ## 九、常见问题（FAQ）
 
-1. **端口被占用**：8080 或 5173 被占用，改 `application.yml` 的 `server.port` 或 `vite.config.js` 的 `port`。
+1. **端口被占用**：8080 被占用时，改 `application.yml` 的 `server.port`（单端口模式下只需关注 8080）。
 2. **MySQL 时区报错**：确保连接串有 `serverTimezone=Asia/Shanghai`（已配置）。
 3. **上传后图片/音乐 404**：确认后端启动目录下有 `uploads/` 目录，且 `app.upload-dir` 配置正确；确认前端代理 `/uploads` 已生效。
 4. **Node 版本过低**：需要 Node 18+，`node -v` 查看版本。
@@ -150,6 +159,9 @@ npm run dev
 6. **中文乱码**：确认数据库字符集为 utf8mb4，连接串有 `characterEncoding=utf8`（已配置）。
 7. **注册的账号忘了**：账号在注册成功弹窗里显示，也可在「我的」页面查看。
 
-## 十、部署（可选，不强制）
+## 十、部署说明
 
-把前端 `npm run build` 生成的 `dist` 交给 Nginx，并反向代理 `/api` 与 `/uploads` 到后端 8080 即可。本项目课程阶段不需要 Docker。
+本项目已内置单端口部署：前端 `npm run build` 生成的 `dist` 直接放进后端 `src/main/resources/static/`，后端启动即托管页面。课程阶段无需 Nginx 或 Docker。
+
+- 开发时：`npm run dev` 启动 Vite（5173），配合代理热更新。
+- 演示/部署时：`npm run build` → 复制 `dist/*` 到 `static/` → 只启动后端 8080。
