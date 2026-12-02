@@ -154,6 +154,12 @@ function play(row) {
   playerStore.setPlaying(true)
 }
 
+// 打开上传弹窗并重置表单
+function openUpload() {
+  uploadVisible.value = true
+  uploadForm.value = { file: null, title: '', artist: '' }
+}
+
 function onFileChange(file) {
   const raw = file.raw
   if (raw.size > 20 * 1024 * 1024) {

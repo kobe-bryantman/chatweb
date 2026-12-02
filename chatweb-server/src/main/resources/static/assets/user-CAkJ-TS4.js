@@ -1,1 +1,0 @@
-import{r}from"./_plugin-vue_export-helper-C8nLwVCn.js";function a(e){return r.get(`/users/${e}`)}function u(e){return r.put("/users/me",e)}function n(e){const s=new FormData;return s.append("file",e),r.post("/users/avatar",s)}function o(e){return r.get("/users/search",{params:{keyword:e}})}export{u as a,a as g,o as s,n as u};
