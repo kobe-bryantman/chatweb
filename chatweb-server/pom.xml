@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  文件：chatweb-server/pom.xml
+  作用：Maven 构建配置文件，相当于"后端的采购清单"。
+        Maven 会根据这份清单自动去中央仓库下载所有依赖 jar 包。
+  ============================================================================
+  技术栈说明（通俗版）：
+  - Maven：Java 生态最主流的"构建工具"和"依赖管理工具"。
+      我们只需要在 pom.xml 里声明"我要用 Spring Boot 2.7.18、MyBatis-Plus 3.5.3.1..."
+      Maven 就会自动下载它们以及它们依赖的其它 jar，免去手工找包、拷贝 jar 的痛苦。
+  - <parent>：继承 Spring Boot 的"父工程"，它帮我们统一锁定了大量依赖的版本号，
+      所以我们写 spring-boot-starter-web 时不用写版本，避免版本冲突。
+  ============================================================================
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 继承 Spring Boot 官方父工程，锁定版本，简化依赖声明 -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.7.18</version>
+        <relativePath/> <!-- 不从本地相对路径找父 pom，直接去仓库找 -->
+    </parent>
+
+    <!-- 本项目坐标：组名 + 模块名 + 版本 -->
+    <groupId>com.example</groupId>
+    <artifactId>chatweb-server</artifactId>
+    <version>1.0.0</version>
+    <name>chatweb-server</name>
+    <description>聊天网站后端服务</description>
+
+    <properties>
+        <!-- JDK 版本：本项目锁定 JDK 8（生态最稳、教程最多） -->
+        <java.version>1.8</java.version>
+    </properties>
+
+    <dependencies>
+        <!--
+          1) Spring Boot Web 启动器：
+             本质 = 把 Spring MVC + 内嵌 Tomcat + JSON 序列化等一堆常用组件打包成一个依赖。
+             作用 = 让我们能用 @RestController 写接口、自动起一个 8080 端口的 Web 服务器。
+             数据流 = 浏览器请求 -> 内嵌 Tomcat -> Spring MVC 找到对应 Controller 方法 -> 返回 JSON。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!--
+          2) 参数校验启动器：
+             提供 @NotBlank、@Size、@Valid 等注解，用于在 Controller 入口自动校验前端传来的参数，
+             不合规则直接抛异常，由我们的全局异常处理器转成友好提示返回给前端。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!--
+          3) MyBatis-Plus（ORM 框架）：
+             本质 = 在 MyBatis 基础上做了增强，提供了 BaseMapper（自带增删改查）和条件构造器 Wrapper，
+             让我们不用手写大量 SQL，用 Java 代码就能拼查询条件，同时保留自定义 SQL 的能力。
+             为什么用它 = 入门简单、省掉大量样板 SQL，适合课程项目快速开发。
+        -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <version>3.5.3.1</version>
+        </dependency>
+
+        <!--
+          4) MySQL 驱动：
+             本质 = Java 程序连 MySQL 数据库的"翻译官"，把 JDBC 调用翻译成 MySQL 能懂的协议。
+             scope=runtime 表示编译时不需要、运行时才需要。
+             为什么用 com.mysql.cj.jdbc.Driver = 8.x 新版驱动类名（旧版是 com.mysql.jdbc.Driver）。
+        -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>8.0.33</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+          5) JWT（JSON Web Token）三件套：
+             本质 = 一个"带签名的令牌"，登录成功后服务器签发一个 token 给前端，
+             之后前端每次请求都带上它，服务器验签后就知道"你是谁"，实现无状态登录。
+             jjwt-api  = 对外 API 接口；
+             jjwt-impl = 实现（运行时）；
+             jjwt-jackson = 用 Jackson 做 JSON 序列化（运行时）。
+        -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>0.11.5</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>0.11.5</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>0.11.5</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+          6) 密码加密工具（只取 BCrypt 这一个类）：
+             本质 = BCrypt 是一种"单向哈希"加密算法，密码加密后无法还原，
+             还自带随机盐，同样的密码两次加密结果不同，安全性好。
+             为什么只引 spring-security-crypto 而不是整个 spring-security =
+             我们只需要 BCryptPasswordEncoder 一个工具类，不需要整套安全过滤链，引整个会引入不必要的复杂配置。
+        -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+            <version>5.7.11</version>
+        </dependency>
+
+        <!--
+          7) Lombok：
+             本质 = 编译期注解处理器，用 @Data 自动生成 getter/setter/toString，
+             用 @Slf4j 自动生成日志对象，减少样板代码。
+             optional=true 表示不会传递给依赖本项目的其它模块。
+             注意：IDE 需安装 Lombok 插件并开启 Annotation Processing，否则编译报错（README 已说明）。
+        -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Spring Boot 打包插件：mvn package 时打成可执行 jar（内嵌 Tomcat，java -jar 直接跑） -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <!-- Lombok 只在编译期用，运行时不需要，打包时排除它 -->
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
