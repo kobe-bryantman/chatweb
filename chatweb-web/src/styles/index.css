@@ -1,0 +1,35 @@
+/* ============================================================================
+   文件：chatweb-web/src/styles/index.css
+   作用：全局通用样式，供各组件复用。
+   ============================================================================ */
+
+/* 统一盒模型：宽高包含 padding 和 border，布局更好算 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #303133;
+}
+
+/* 通用滚动条美化（WebKit 内核浏览器） */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #dcdfe6;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c0c4cc;
+}
+
+/* 文本溢出显示省略号（单行） */
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

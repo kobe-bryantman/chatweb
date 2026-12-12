@@ -1,0 +1,8 @@
+// 作用：歌单-歌曲关联表 Mapper。
+package com.example.chat.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.example.chat.entity.PlaylistSong;
+
+public interface PlaylistSongMapper extends BaseMapper<PlaylistSong> {
+}

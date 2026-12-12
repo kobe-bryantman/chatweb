@@ -1,0 +1,64 @@
+# ============================================================================
+# 文件：chatweb-server/src/main/resources/application.yml
+# 作用：Spring Boot 的全局配置文件。Spring Boot 启动时会读取它，自动完成数据库连接、
+#       端口设置、文件上传限制、JSON 格式等一堆初始化工作。
+# ----------------------------------------------------------------------------
+# 技术栈说明（通俗版）：
+#   - YAML = 一种"用缩进表示层级"的配置格式，比 properties 更直观。
+#   - 我们把密码、密钥、上传目录等"会变的东西"写在这里，代码里用 @Value 读取，
+#     这样换环境（换密码、换路径）就不用改代码，只改配置文件。
+# ============================================================================
+
+server:
+  port: 8080   # 后端服务的端口。前端通过 Vite 代理访问 http://localhost:8080
+
+spring:
+  # ---- 数据库连接配置：告诉 Spring Boot 连哪个 MySQL、用什么账号密码 ----
+  datasource:
+    # JDBC URL：jdbc:mysql://主机:端口/库名?参数
+    #   useUnicode+characterEncoding=utf8 : 保证中文不乱码
+    #   serverTimezone=Asia/Shanghai       : 指定时区，避免 MySQL 8 的时区报错
+    #   useSSL=false                       : 本地开发关闭 SSL，避免证书报错
+    #   allowPublicKeyRetrieval=true       : MySQL 8 下允许客户端获取公钥，解决连接异常
+    url: jdbc:mysql://localhost:3306/chat_web?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456        # TODO：改成你本机 MySQL 的 root 密码
+    driver-class-name: com.mysql.cj.jdbc.Driver   # MySQL 8 驱动类
+
+  # ---- 文件上传大小限制（对应音乐 20MB、头像 5MB，这里放宽到 50MB 留余量）----
+  servlet:
+    multipart:
+      max-file-size: 50MB      # 单个文件最大 50MB
+      max-request-size: 60MB   # 一次请求总大小最大 60MB
+
+  # ---- Jackson（Spring 默认的 JSON 序列化器）输出格式 ----
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss   # 日期统一转成这个字符串格式返回前端
+    time-zone: GMT+8                   # 用东八区时间，避免慢 8 小时
+
+# ---- MyBatis-Plus 配置 ----
+mybatis-plus:
+  configuration:
+    # 下划线转驼峰：数据库字段 from_user_id 自动映射到 Java 属性 fromUserId，
+    # 这样就不用写一大堆 ResultMap 了。
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      # 逻辑删除配置：t_song.is_deleted 字段，1=已删除，0=正常。
+      # 配好后，MyBatis-Plus 的查询会自动加上 is_deleted=0 的条件（自动过滤已删除数据）。
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ---- JWT 配置（登录态）----
+jwt:
+  # 签名密钥：必须 >= 32 字节，否则 jjwt 会抛 WeakKeyException。
+  # 本质：服务器用这个密钥给 token 盖章，别人不知道密钥就无法伪造 token。
+  secret: chat-web-demo-secret-key-please-change-me-2026
+  expire-days: 7   # token 有效期 7 天
+
+# ---- 应用自定义配置 ----
+app:
+  # 上传文件的本地根目录（绝对路径，不含中文，避免中文路径被 URI 编码后 Spring 找不到文件）。
+  # 头像存 avatar/，音乐存 music/。如需迁移可修改此路径。
+  upload-dir: D:/chatweb-uploads/

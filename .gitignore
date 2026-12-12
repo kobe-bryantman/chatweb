@@ -1,0 +1,25 @@
+# ---- 后端（Maven）----
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---- 前端（Node）----
+node_modules/
+dist/
+*.log
+
+# ---- 上传文件（运行时生成，不入库）----
+uploads/
+
+# ---- IDE ----
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# ---- 系统文件 ----
+.DS_Store
+Thumbs.db
